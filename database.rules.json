@@ -1,0 +1,55 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "devices": {
+      "$pairCode": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((newData.exists() && newData.child('uid').val() === auth.uid) || (!newData.exists() && data.child('uid').val() === auth.uid))"
+      }
+    },
+    "inboxByCode": {
+      "$pairCode": {
+        ".read": "auth != null && root.child('devices').child($pairCode).child('uid').val() === auth.uid",
+        "$callId": {
+          ".write": "auth != null && ((newData.exists() && newData.child('callerUid').val() === auth.uid && newData.child('calleeUid').val() === root.child('devices').child($pairCode).child('uid').val()) || (!newData.exists() && (data.child('callerUid').val() === auth.uid || data.child('calleeUid').val() === auth.uid)))"
+        }
+      }
+    },
+    "calls": {
+      "$callId": {
+        ".read": "auth != null && (data.child('callerUid').val() === auth.uid || data.child('calleeUid').val() === auth.uid)",
+        ".write": "auth != null && !data.exists() && newData.child('callerUid').val() === auth.uid && newData.child('calleeUid').val() === root.child('devices').child(newData.child('pairCode').val()).child('uid').val() && newData.child('status').val() === 'ringing'",
+        "status": {
+          ".write": "auth != null && (data.parent().child('callerUid').val() === auth.uid || data.parent().child('calleeUid').val() === auth.uid) && (newData.val() === 'accepted' || newData.val() === 'declined' || newData.val() === 'ended')"
+        },
+        "offer": { ".write": "auth != null && data.parent().child('callerUid').val() === auth.uid" },
+        "answer": { ".write": "auth != null && data.parent().child('calleeUid').val() === auth.uid" },
+        "candidates": {
+          "$side": {
+            "$candidateId": {
+              ".write": "auth != null && (($side === 'caller' && data.parent().parent().parent().child('callerUid').val() === auth.uid) || ($side === 'callee' && data.parent().parent().parent().child('calleeUid').val() === auth.uid))"
+            }
+          }
+        },
+        "control": {
+          ".write": "auth != null && data.parent().child('callerUid').val() === auth.uid"
+        }
+      }
+    },
+    "robot": {
+      "activeCallId": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((newData.exists() && newData.isString() && root.child('calls').child(newData.val()).child('calleeUid').val() === auth.uid && root.child('calls').child(newData.val()).child('status').val() === 'accepted') || (!newData.exists() && data.exists() && (root.child('calls').child(data.val()).child('callerUid').val() === auth.uid || root.child('calls').child(data.val()).child('calleeUid').val() === auth.uid)))"
+      },
+      "cmd": {
+        ".read": true,
+        ".write": "auth != null && root.child('robot/activeCallId').exists() && root.child('calls').child(root.child('robot/activeCallId').val()).child('callerUid').val() === auth.uid && newData.isString() && (newData.val() === 'S' || (root.child('calls').child(root.child('robot/activeCallId').val()).child('status').val() === 'accepted' && (newData.val() === 'F' || newData.val() === 'B' || newData.val() === 'L' || newData.val() === 'R')))"
+      },
+      "commandAt": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('robot/activeCallId').exists() && root.child('calls').child(root.child('robot/activeCallId').val()).child('callerUid').val() === auth.uid && newData.isNumber() && (root.child('calls').child(root.child('robot/activeCallId').val()).child('status').val() === 'accepted' || root.child('robot/cmd').val() === 'S')"
+      }
+    }
+  }
+}

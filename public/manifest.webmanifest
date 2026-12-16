@@ -1,0 +1,10 @@
+{
+  "name": "Telepety",
+  "short_name": "Telepety",
+  "description": "A friendly pet robot you can call and control.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#11152c",
+  "theme_color": "#11152c",
+  "icons": [{ "src": "/icons/paw.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
